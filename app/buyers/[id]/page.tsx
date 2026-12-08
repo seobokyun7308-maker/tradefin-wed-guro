@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import GradeBadge from "@/components/GradeBadge";
 import PageHeader from "@/components/PageHeader";
+import ReviewForm from "@/components/ReviewForm";
 import { getBuyer } from "@/lib/buyers";
-import { int, pct, usd } from "@/lib/format";
+import { int, kst, pct, usd } from "@/lib/format";
+import { getReviews, statusBadgeClass } from "@/lib/reviews";
+
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -19,6 +23,7 @@ export default async function Page({ params }: Props) {
   const { id } = await params;
   const buyer = await getBuyer(id);
   if (!buyer) notFound();
+  const reviews = await getReviews(buyer.id);
 
   const cells: { label: string; value: ReactNode; num?: boolean }[] = [
     { label: "나라", value: buyer.countryKo },
@@ -66,6 +71,28 @@ export default async function Page({ params }: Props) {
           ))}
         </ul>
         <p className="mt-3 text-sm text-muted">이 신호들은 확인해 볼 이유이지, 연체의 원인이라는 뜻은 아닙니다.</p>
+      </section>
+
+      <section aria-labelledby="reviews">
+        <h2 id="reviews" className="mb-3 text-lg font-bold text-ink">
+          확인 기록
+        </h2>
+        <ReviewForm buyerId={buyer.id} />
+        {reviews.length > 0 ? (
+          <ul className="mt-6 divide-y divide-line border-y border-line">
+            {reviews.map((r) => (
+              <li key={r.id} className="space-y-1 py-3">
+                <span className={statusBadgeClass(r.status)}>{r.status}</span>
+                <p className="whitespace-pre-wrap text-ink">{r.memo}</p>
+                <p className="text-sm text-muted">
+                  {r.reviewer} · <span className="num">{kst(r.createdAt)}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-6 text-muted">아직 확인 기록이 없습니다</p>
+        )}
       </section>
 
       <Link href="/buyers" className="inline-flex min-h-11 items-center rounded-md border border-line px-4 text-accent">

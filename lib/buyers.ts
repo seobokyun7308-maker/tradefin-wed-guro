@@ -1,6 +1,6 @@
-import data from "@/data/buyers.json";
+import { db } from "@/lib/db";
 
-// 바이어 데이터를 읽는 곳(서버에서만). 5일차에 DB로 바꿀 때 아래 두 함수의 속만 바꾼다.
+// 바이어 데이터를 DB에서 읽는 곳(서버에서만).
 export type Grade = "S" | "A" | "B" | "C";
 
 export type Buyer = {
@@ -25,13 +25,11 @@ export type Buyer = {
   signals: string[];
 };
 
-const buyers = data as Buyer[];
-
+// DB의 grade 칸은 글자(string)라 Buyer 형으로 맞춘다.
 export async function getBuyers(): Promise<Buyer[]> {
-  return buyers;
+  return (await db().buyer.findMany({ orderBy: { id: "asc" } })) as Buyer[];
 }
 
 export async function getBuyer(id: string): Promise<Buyer | null> {
-  const key = id.toUpperCase();
-  return buyers.find((b) => b.id === key) ?? null;
+  return (await db().buyer.findUnique({ where: { id: id.toUpperCase() } })) as Buyer | null;
 }
