@@ -42,3 +42,15 @@ model Review {
 
   @@index([buyerId])
 }
+
+// 부도 탐정 게임 한 판. pairs = "바이어id|바이어id" 10개, answers = 고른 쪽("0"=가 · "1"=나).
+model GameRound {
+  id         String    @id @default(uuid())
+  nickname   String
+  pairs      String[]
+  answers    String[]
+  score      Int       @default(0)
+  seconds    Int?
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+}
